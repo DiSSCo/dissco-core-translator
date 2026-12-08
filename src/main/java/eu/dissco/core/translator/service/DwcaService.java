@@ -329,10 +329,12 @@ public class DwcaService extends AbstractDataRetrievalService {
           .set(EML_LICENSE, licenseNode);
       var media = digitalSpecimenDirector.assembleDigitalMedia(true,
           mediaNode, organisationId);
-		var digitalMediaEvent = new DigitalMediaEvent(masProperties.getMediaMass(),
-				new DigitalMediaWrapper(fdoProperties.getDigitalMediaType(), media, mediaNode),
-				masProperties.getForceMasSchedule());
-		digitalMedia.add(digitalMediaEvent);
+      var digitalMediaEvent = new DigitalMediaEvent(masProperties.getMediaMass(),
+          new DigitalMediaWrapper(
+              fdoProperties.getDigitalMediaType(),
+              media,
+              mediaNode), masProperties.getForceMasSchedule());
+      digitalMedia.add(digitalMediaEvent);
     }
     return digitalMedia;
   }

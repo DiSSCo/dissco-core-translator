@@ -145,7 +145,7 @@ class BioCaseServiceTest {
   @Test
   void testRetrieveDataMediaWithRestrictedLicense() throws Exception {
     // Given
-    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, givenReport(1, 1));
+    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, 1);
     var bySaMedia = new DigitalMedia()
         .withDctermsRights("https://creativecommons.org/licenses/by-sa/3.0/")
         .withAcAccessURI("https://accessuri.eu/image_1");

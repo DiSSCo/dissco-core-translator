@@ -297,7 +297,7 @@ class DwcaServiceTest {
   @Test
   void testRetrieveDataWithAcMediaWithoutLicense() throws Exception {
     // Given
-    var expected = new TranslatorJobResult(JobState.COMPLETED, givenReport(1, 1));
+    var expected = new TranslatorJobResult(JobState.COMPLETED, 1);
     givenDWCA("/dwca-no-license-ac-media.zip");
     given(dwcaRepository.getCoreRecords(anyList(), anyString())).willReturn(givenSpecimenMap(1));
     given(dwcaRepository.getRecords(anyList(),
