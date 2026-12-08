@@ -22,13 +22,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -127,7 +128,7 @@ public class SourceSystem extends TableImpl<SourceSystemRecord> {
     /**
      * The column <code>public.source_system.filters</code>.
      */
-    public final TableField<SourceSystemRecord, String> FILTERS = createField(DSL.name("filters"), SQLDataType.CLOB, this, "");
+    public final TableField<SourceSystemRecord, String[]> FILTERS = createField(DSL.name("filters"), SQLDataType.CLOB.array(), this, "");
 
     private SourceSystem(Name alias, Table<SourceSystemRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -170,7 +171,7 @@ public class SourceSystem extends TableImpl<SourceSystemRecord> {
 
     @Override
     public List<UniqueKey<SourceSystemRecord>> getUniqueKeys() {
-        return Arrays.asList(Keys.ENDPOINT_UNIQUE);
+        return Arrays.asList(Keys.ENDPOINT_UNIQUE, Keys.NAME_UNIQUE);
     }
 
     @Override
@@ -217,7 +218,7 @@ public class SourceSystem extends TableImpl<SourceSystemRecord> {
      */
     @Override
     public SourceSystem where(Condition condition) {
-        return new SourceSystem(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new SourceSystem(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -284,7 +285,7 @@ public class SourceSystem extends TableImpl<SourceSystemRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public SourceSystem whereExists(Select<?> select) {
+    public SourceSystem whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -292,7 +293,7 @@ public class SourceSystem extends TableImpl<SourceSystemRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public SourceSystem whereNotExists(Select<?> select) {
+    public SourceSystem whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

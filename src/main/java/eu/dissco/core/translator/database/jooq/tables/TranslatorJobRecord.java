@@ -16,18 +16,20 @@ import java.util.UUID;
 
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.Name;
 import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -87,6 +89,11 @@ public class TranslatorJobRecord extends TableImpl<TranslatorJobRecordRecord> {
      * The column <code>public.translator_job_record.error</code>.
      */
     public final TableField<TranslatorJobRecordRecord, ErrorCode> ERROR = createField(DSL.name("error"), SQLDataType.VARCHAR.asEnumDataType(ErrorCode.class), this, "");
+
+    /**
+     * The column <code>public.translator_job_record.report</code>.
+     */
+    public final TableField<TranslatorJobRecordRecord, JSONB> REPORT = createField(DSL.name("report"), SQLDataType.JSONB, this, "");
 
     private TranslatorJobRecord(Name alias, Table<TranslatorJobRecordRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -173,7 +180,7 @@ public class TranslatorJobRecord extends TableImpl<TranslatorJobRecordRecord> {
      */
     @Override
     public TranslatorJobRecord where(Condition condition) {
-        return new TranslatorJobRecord(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TranslatorJobRecord(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -240,7 +247,7 @@ public class TranslatorJobRecord extends TableImpl<TranslatorJobRecordRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TranslatorJobRecord whereExists(Select<?> select) {
+    public TranslatorJobRecord whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -248,7 +255,7 @@ public class TranslatorJobRecord extends TableImpl<TranslatorJobRecordRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TranslatorJobRecord whereNotExists(Select<?> select) {
+    public TranslatorJobRecord whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }
