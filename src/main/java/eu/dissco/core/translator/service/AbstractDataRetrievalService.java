@@ -7,7 +7,6 @@ import eu.dissco.core.translator.exception.DiSSCoDataException;
 import java.util.Set;
 import javax.xml.stream.events.XMLEvent;
 import eu.dissco.core.translator.schema.DigitalSpecimen;
-import eu.dissco.core.translator.schema.DigitalMedia;
 
 public abstract class AbstractDataRetrievalService {
 
