@@ -369,7 +369,6 @@ public class BioCaseService extends AbstractDataRetrievalService {
         var attributes = getData(mapper.valueToTree(media));
         var digitalMedia = digitalSpecimenDirector.assembleDigitalMedia(false, attributes,
                 organisationId);
-        checkIfMediaComplies(digitalMedia);
         var digitalMediaEvent = new DigitalMediaEvent(
                 masProperties.getMediaMass(),
                 new DigitalMediaWrapper(

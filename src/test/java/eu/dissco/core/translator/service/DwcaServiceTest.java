@@ -295,10 +295,10 @@ class DwcaServiceTest {
   }
 
   @Test
-  void testRetrieveDataWithInvalidAcMedia() throws Exception {
+  void testRetrieveDataWithAcMediaWithoutLicense() throws Exception {
     // Given
-    var expected = new TranslatorJobResult(JobState.COMPLETED, 1);
-    givenDWCA("/dwca-invalid-ac-media.zip");
+    var expected = new TranslatorJobResult(JobState.COMPLETED, givenReport(1, 1));
+    givenDWCA("/dwca-no-license-ac-media.zip");
     given(dwcaRepository.getCoreRecords(anyList(), anyString())).willReturn(givenSpecimenMap(1));
     given(dwcaRepository.getRecords(anyList(),
         eq("temp_extension_gw0_tyl_yru_multimedia"))).willReturn(givenImageMap(1));
@@ -318,8 +318,10 @@ class DwcaServiceTest {
     then(dwcaRepository).should(times(2)).postRecords(anyString(), any(Term.class), anyList());
     then(sourceSystemComponent).should().storeEmlRecord(any(File.class));
     then(rabbitMqService).should(times(1)).sendMessage(captor.capture());
-    assertThat(captor.getValue().digitalMediaEvents()).isEmpty();
-    cleanup("src/test/resources/dwca/test/dwca-invalid-ac-media.zip");
+    assertThat(captor.getValue().digitalMediaEvents()).hasSize(1);
+    assertThat(captor.getValue().digitalMediaEvents().getFirst().digitalMedia().attributes()
+        .getDctermsRights()).isNull();
+    cleanup("src/test/resources/dwca/test/dwca-no-license-ac-media.zip");
   }
 
   @Test

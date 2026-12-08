@@ -25,6 +25,8 @@ import eu.dissco.core.translator.terms.BaseDigitalObjectDirector;
 import freemarker.cache.FileTemplateLoader;
 import freemarker.template.Configuration;
 import java.io.IOException;
+import java.util.Map;
+import java.util.stream.Stream;
 import javax.xml.stream.XMLInputFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -141,18 +143,22 @@ class BioCaseServiceTest {
   }
 
   @Test
-  void testRetrieveDataInvalidMedia() throws Exception {
+  void testRetrieveDataMediaWithRestrictedLicense() throws Exception {
     // Given
-    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, 1);
+    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, givenReport(1, 1));
+    var bySaMedia = new DigitalMedia()
+        .withDctermsRights("https://creativecommons.org/licenses/by-sa/3.0/")
+        .withAcAccessURI("https://accessuri.eu/image_1");
     given(sourceSystemComponent.getSourceSystemEndpoint()).willReturn("https://endpoint.com");
     given(responseSpec.bodyToMono(any(Class.class))).willReturn(
-        Mono.just(loadResourceFile("biocase/biocase-206-with-invalid-media.xml")));
+        Mono.just(loadResourceFile("biocase/biocase-206-with-by-sa-media.xml")));
     properties.setItemsPerRequest(101);
     given(digitalSpecimenDirector.assembleDigitalSpecimenTerm(any(JsonNode.class), anyBoolean()))
         .willReturn(givenDigitalSpecimen());
     given(fdoProperties.getDigitalSpecimenType()).willReturn("Doi of the digital specimen");
+    given(fdoProperties.getDigitalMediaType()).willReturn("Doi of the digital media");
     given(digitalSpecimenDirector.assembleDigitalMedia(anyBoolean(), any(JsonNode.class),
-        anyString())).willReturn(new DigitalMedia());
+        anyString())).willReturn(bySaMedia);
 
     // When
     var result = service.retrieveData();
@@ -162,7 +168,9 @@ class BioCaseServiceTest {
     var captor = ArgumentCaptor.forClass(DigitalSpecimenEvent.class);
     then(webClient).should(times(1)).get();
     then(rabbitMqService).should(times(1)).sendMessage(captor.capture());
-    assertThat(captor.getValue().digitalMediaEvents()).isEmpty();
+    assertThat(captor.getValue().digitalMediaEvents()).hasSize(1);
+    assertThat(captor.getValue().digitalMediaEvents().getFirst().digitalMedia().attributes())
+        .isEqualTo(bySaMedia);
   }
 
   @ParameterizedTest
