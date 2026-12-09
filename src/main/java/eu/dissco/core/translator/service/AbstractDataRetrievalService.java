@@ -7,7 +7,6 @@ import eu.dissco.core.translator.exception.DiSSCoDataException;
 import java.util.Set;
 import javax.xml.stream.events.XMLEvent;
 import eu.dissco.core.translator.schema.DigitalSpecimen;
-import eu.dissco.core.translator.schema.DigitalMedia;
 
 public abstract class AbstractDataRetrievalService {
 
@@ -47,15 +46,4 @@ public abstract class AbstractDataRetrievalService {
       return ALLOWED_BASIS_OF_RECORD.contains(basisOfRecord.strip().replace(" ", "").toUpperCase());
     }
 
-    protected void checkIfMediaComplies(DigitalMedia digitalMedia)
-      throws DiSSCoDataException {
-    if (digitalMedia.getAcAccessURI() == null) {
-      throw new DiSSCoDataException(
-          "Digital media object for specimen does not have an access uri, ignoring record");
-    }
-    if (!licenseComplies(digitalMedia.getDctermsRights())) {
-      throw new DiSSCoDataException(
-          "Digital media object does not have a valid license uri, ignoring record");
-    }
-  }
 }

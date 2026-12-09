@@ -301,7 +301,6 @@ public class DwcaService extends AbstractDataRetrievalService {
       try {
         var digitalMedia = digitalSpecimenDirector.assembleDigitalMedia(true, image,
             organisationId);
-        checkIfMediaComplies(digitalMedia);
         var digitalMediaEvent = new DigitalMediaEvent(masProperties.getMediaMass(),
             new DigitalMediaWrapper(
                 fdoProperties.getDigitalMediaType(),
@@ -330,19 +329,12 @@ public class DwcaService extends AbstractDataRetrievalService {
           .set(EML_LICENSE, licenseNode);
       var media = digitalSpecimenDirector.assembleDigitalMedia(true,
           mediaNode, organisationId);
-      try {
-        checkIfMediaComplies(media);
-        var digitalMediaEvent = new DigitalMediaEvent(masProperties.getMediaMass(),
-            new DigitalMediaWrapper(
-                fdoProperties.getDigitalMediaType(),
-                media,
-                mediaNode), masProperties.getForceMasSchedule());
-        digitalMedia.add(digitalMediaEvent);
-      } catch (DiSSCoDataException e) {
-        log.warn(
-            "Digital Media connect to Digital Specimen: {} does not comply with requirements: {}",
-            recordId, media, e);
-      }
+      var digitalMediaEvent = new DigitalMediaEvent(masProperties.getMediaMass(),
+          new DigitalMediaWrapper(
+              fdoProperties.getDigitalMediaType(),
+              media,
+              mediaNode), masProperties.getForceMasSchedule());
+      digitalMedia.add(digitalMediaEvent);
     }
     return digitalMedia;
   }
