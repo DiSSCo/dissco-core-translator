@@ -182,6 +182,6 @@ public class DataMappingRecord extends UpdatableRecordImpl<DataMappingRecord> {
         setCreator(creator);
         setMappingDataStandard(mappingDataStandard);
         setData(data);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

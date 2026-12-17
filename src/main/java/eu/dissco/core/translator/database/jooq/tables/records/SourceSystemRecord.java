@@ -273,6 +273,6 @@ public class SourceSystemRecord extends UpdatableRecordImpl<SourceSystemRecord> 
         setDwcaLink(dwcaLink);
         setEml(eml);
         setFilters(filters);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

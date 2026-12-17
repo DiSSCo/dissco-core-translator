@@ -170,6 +170,6 @@ public class TranslatorJobRecordRecord extends UpdatableRecordImpl<TranslatorJob
         setProcessedRecords(processedRecords);
         setError(error);
         setReport(report);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }
