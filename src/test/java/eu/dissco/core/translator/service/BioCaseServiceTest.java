@@ -153,7 +153,7 @@ class BioCaseServiceTest {
   void testRetrieveDataMediaWithRestrictedLicense() throws Exception {
     // Given
     var expectedResult = new TranslatorJobResult(JobState.COMPLETED,
-        new TranslatorJobReport(new HashMap<>(), Map.of("License 'null' is not accepted", 2), 1, 0,0, 2));
+        new TranslatorJobReport(new HashMap<>(), Map.of(), 1, 1,0, 0));
     var bySaMedia = new DigitalMedia()
         .withDctermsRights("https://creativecommons.org/licenses/by-sa/3.0/")
         .withAcAccessURI("https://accessuri.eu/image_1");

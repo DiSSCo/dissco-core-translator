@@ -46,7 +46,6 @@ create table translator_job_record
     time_started      timestamp with time zone not null,
     time_completed    timestamp with time zone,
     processed_records int,
-    report            jsonb,
     error             error_code,
     report            jsonb,
     PRIMARY KEY (job_id, source_system_id),
