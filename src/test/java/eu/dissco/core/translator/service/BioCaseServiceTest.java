@@ -1,9 +1,13 @@
 package eu.dissco.core.translator.service;
 
 import static eu.dissco.core.translator.TestUtils.MAPPER;
+import static eu.dissco.core.translator.TestUtils.NORMALISED_PHYSICAL_SPECIMEN_ID;
+import static eu.dissco.core.translator.TestUtils.ORGANISATION_ID;
 import static eu.dissco.core.translator.TestUtils.givenDigitalMedia;
 import static eu.dissco.core.translator.TestUtils.givenDigitalSpecimen;
+import static eu.dissco.core.translator.TestUtils.givenReport;
 import static eu.dissco.core.translator.TestUtils.loadResourceFile;
+import static java.util.Collections.emptyMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -15,6 +19,7 @@ import static org.mockito.Mockito.times;
 import eu.dissco.core.translator.component.SourceSystemComponent;
 import eu.dissco.core.translator.database.jooq.enums.JobState;
 import eu.dissco.core.translator.domain.DigitalSpecimenEvent;
+import eu.dissco.core.translator.domain.TranslatorJobReport;
 import eu.dissco.core.translator.domain.TranslatorJobResult;
 import eu.dissco.core.translator.properties.ApplicationProperties;
 import eu.dissco.core.translator.properties.FdoProperties;
@@ -25,11 +30,15 @@ import eu.dissco.core.translator.terms.BaseDigitalObjectDirector;
 import freemarker.cache.FileTemplateLoader;
 import freemarker.template.Configuration;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Stream;
 import javax.xml.stream.XMLInputFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -91,7 +100,7 @@ class BioCaseServiceTest {
     if (processedRecords == null) {
       processedRecords = 100;
     }
-    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, processedRecords);
+    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, givenReport(processedRecords));
     given(sourceSystemComponent.getSourceSystemEndpoint()).willReturn("https://endpoint.com");
     given(responseSpec.bodyToMono(any(Class.class))).willReturn(
             Mono.just(loadResourceFile("biocase/geocase-record-dropped.xml")))
@@ -117,7 +126,7 @@ class BioCaseServiceTest {
   @Test
   void testRetrieveDataWithMedia206() throws Exception {
     // Given
-    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, 100);
+    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, givenReport(100, 100));
     given(sourceSystemComponent.getSourceSystemEndpoint()).willReturn("https://endpoint.com");
     given(responseSpec.bodyToMono(any(Class.class))).willReturn(
         Mono.just(loadResourceFile("biocase/biocase-206-with-media.xml")));
@@ -143,7 +152,8 @@ class BioCaseServiceTest {
   @Test
   void testRetrieveDataMediaWithRestrictedLicense() throws Exception {
     // Given
-    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, 1);
+    var expectedResult = new TranslatorJobResult(JobState.COMPLETED,
+        new TranslatorJobReport(new HashMap<>(), Map.of(), 1, 1,0, 0));
     var bySaMedia = new DigitalMedia()
         .withDctermsRights("https://creativecommons.org/licenses/by-sa/3.0/")
         .withAcAccessURI("https://accessuri.eu/image_1");
@@ -171,11 +181,36 @@ class BioCaseServiceTest {
         .isEqualTo(bySaMedia);
   }
 
-  @ParameterizedTest
-  @MethodSource("eu.dissco.core.translator.TestUtils#provideInvalidDigitalSpecimen")
-  void testRetrieveDataInvalidSpecimen(DigitalSpecimen digitalSpecimen) throws Exception {
+  @Test
+  void testRetrieveDataMediaWithoutAccessUri() throws Exception {
     // Given
-    var expectedResult = new TranslatorJobResult(JobState.FAILED, 0);
+    var expectedResult = new TranslatorJobResult(JobState.COMPLETED,
+        new TranslatorJobReport(emptyMap(), Map.of("Missing Access URI", 2), 1, 0, 0, 2));
+    given(sourceSystemComponent.getSourceSystemEndpoint()).willReturn("https://endpoint.com");
+    given(responseSpec.bodyToMono(any(Class.class))).willReturn(
+        Mono.just(loadResourceFile("biocase/biocase-206-with-empty-access-uri.xml")));
+    properties.setItemsPerRequest(101);
+    given(digitalSpecimenDirector.assembleDigitalSpecimenTerm(any(JsonNode.class), anyBoolean()))
+        .willReturn(givenDigitalSpecimen());
+    given(fdoProperties.getDigitalSpecimenType()).willReturn("Doi of the digital specimen");
+    given(digitalSpecimenDirector.assembleDigitalMedia(anyBoolean(), any(JsonNode.class),
+        anyString())).willReturn(new DigitalMedia());
+
+    // When
+    var result = service.retrieveData();
+
+    // Then
+    assertThat(result).isEqualTo(expectedResult);
+    var captor = ArgumentCaptor.forClass(DigitalSpecimenEvent.class);
+    then(rabbitMqService).should(times(1)).sendMessage(captor.capture());
+    assertThat(captor.getValue().digitalMediaEvents()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @MethodSource("provideInvalidDigitalSpecimen")
+  void testRetrieveDataInvalidSpecimen(DigitalSpecimen digitalSpecimen, TranslatorJobReport report) throws Exception {
+    // Given
+    var expectedResult = new TranslatorJobResult(JobState.COMPLETED, report);
     given(sourceSystemComponent.getSourceSystemEndpoint()).willReturn("https://endpoint.com");
     given(responseSpec.bodyToMono(any(Class.class))).willReturn(
         Mono.just(loadResourceFile("biocase/biocase-206-with-media.xml")));
@@ -190,6 +225,17 @@ class BioCaseServiceTest {
     assertThat(result).isEqualTo(expectedResult);
     then(webClient).should(times(1)).get();
     then(rabbitMqService).shouldHaveNoInteractions();
+  }
+
+  private static Stream<Arguments> provideInvalidDigitalSpecimen() {
+    return Stream.of(
+        Arguments.of(new DigitalSpecimen().withOdsNormalisedPhysicalSpecimenID(
+                NORMALISED_PHYSICAL_SPECIMEN_ID),
+            new TranslatorJobReport(Map.of("Missing Organisation ID", 100), emptyMap(), 0, 0, 100, 0)),
+        Arguments.of(new DigitalSpecimen().withOdsOrganisationID(ORGANISATION_ID),
+            new TranslatorJobReport(Map.of("Missing Normalised Physical Specimen Identifier", 100),
+                emptyMap(), 0, 0, 100, 0))
+    );
   }
 
   private void givenJsonWebclient() {

@@ -19,7 +19,7 @@ import static org.testcontainers.postgresql.PostgreSQLContainer.IMAGE;
 class BaseRepositoryIT {
 
   private static final DockerImageName POSTGIS =
-      DockerImageName.parse("postgres:15.2").asCompatibleSubstituteFor(IMAGE);
+      DockerImageName.parse("postgres:18.3").asCompatibleSubstituteFor(IMAGE);
 
   @Container
   private static final PostgreSQLContainer CONTAINER = new PostgreSQLContainer(POSTGIS);

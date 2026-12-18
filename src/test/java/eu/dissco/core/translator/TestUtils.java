@@ -1,10 +1,12 @@
 package eu.dissco.core.translator;
 
 import static eu.dissco.core.translator.configuration.ApplicationConfiguration.DATE_STRING;
+import static java.util.Collections.emptyMap;
 
 import com.fasterxml.jackson.annotation.JsonSetter.Value;
 import com.fasterxml.jackson.annotation.Nulls;
 import eu.dissco.core.translator.domain.SourceSystemInformation;
+import eu.dissco.core.translator.domain.TranslatorJobReport;
 import eu.dissco.core.translator.schema.DigitalMedia;
 import eu.dissco.core.translator.schema.DigitalSpecimen;
 import java.io.IOException;
@@ -104,6 +106,15 @@ public class TestUtils {
   public static String loadResourceFile(String fileName) throws IOException {
     return new String(new ClassPathResource(fileName).getInputStream()
         .readAllBytes(), StandardCharsets.UTF_8);
+  }
+
+  public static TranslatorJobReport givenReport(int successfulSpecimen) {
+    return new TranslatorJobReport(emptyMap(), emptyMap(), successfulSpecimen, 0, 0, 0);
+  }
+
+  public static TranslatorJobReport givenReport(int successfulSpecimen, int successfulMedia) {
+    return new TranslatorJobReport(emptyMap(), emptyMap(), successfulSpecimen,
+        successfulMedia, 0, 0);
   }
 
   public static DigitalSpecimen givenDigitalSpecimen() {
