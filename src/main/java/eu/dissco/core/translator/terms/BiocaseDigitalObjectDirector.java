@@ -11,13 +11,11 @@ import eu.dissco.core.translator.schema.Identification;
 import eu.dissco.core.translator.terms.specimen.identification.AbcdTypeInformation;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@Slf4j
 @Component
 @Profile(Profiles.BIOCASE)
 public class BiocaseDigitalObjectDirector extends BaseDigitalObjectDirector {

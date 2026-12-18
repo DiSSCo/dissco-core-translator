@@ -329,7 +329,7 @@ class DwcaServiceTest {
 		given(digitalSpecimenDirector.assembleDigitalSpecimenTerm(any(JsonNode.class), anyBoolean()))
 			.willReturn(givenDigitalSpecimen());
 		given(digitalSpecimenDirector.assembleDigitalMedia(anyBoolean(), any(JsonNode.class), anyString()))
-			.willReturn(new DigitalMedia());
+			.willReturn(new DigitalMedia().withAcAccessURI("https://accessuri.eu/image_1"));
 		given(fdoProperties.getDigitalSpecimenType()).willReturn("Doi of the digital specimen");
 
 		// When
@@ -346,6 +346,57 @@ class DwcaServiceTest {
 		assertThat(captor.getValue().digitalMediaEvents().getFirst().digitalMedia().attributes().getDctermsRights())
 			.isNull();
 		cleanup("src/test/resources/dwca/test/dwca-no-license-ac-media.zip");
+	}
+
+	@Test
+	void testRetrieveDataWithAcMediaWithoutAccessUri() throws Exception {
+		// Given
+		var expected = new TranslatorJobResult(JobState.COMPLETED,
+				new TranslatorJobReport(emptyMap(), Map.of("Missing Access URI", 1), 1, 0, 0, 1));
+		givenDWCA("/dwca-no-license-ac-media.zip");
+		given(dwcaRepository.getCoreRecords(anyList(), anyString())).willReturn(givenSpecimenMap(1));
+		given(dwcaRepository.getRecords(anyList(), eq("temp_extension_gw0_tyl_yru_multimedia")))
+			.willReturn(givenImageMap(1));
+		given(digitalSpecimenDirector.assembleDigitalSpecimenTerm(any(JsonNode.class), anyBoolean()))
+			.willReturn(givenDigitalSpecimen());
+		given(digitalSpecimenDirector.assembleDigitalMedia(anyBoolean(), any(JsonNode.class), anyString()))
+			.willReturn(new DigitalMedia());
+		given(fdoProperties.getDigitalSpecimenType()).willReturn("Doi of the digital specimen");
+
+		// When
+		var result = service.retrieveData();
+
+		// Then
+		assertThat(result).isEqualTo(expected);
+		var captor = ArgumentCaptor.forClass(DigitalSpecimenEvent.class);
+		then(rabbitMqService).should(times(1)).sendMessage(captor.capture());
+		assertThat(captor.getValue().digitalMediaEvents()).isEmpty();
+		cleanup("src/test/resources/dwca/test/dwca-no-license-ac-media.zip");
+	}
+
+	@Test
+	void testRetrieveDataWithAssociatedMediaWithoutAccessUri() throws Exception {
+		// Given
+		var expected = new TranslatorJobResult(JobState.COMPLETED,
+				new TranslatorJobReport(emptyMap(), Map.of("Missing Access URI", 1), 1, 1, 0, 1));
+		givenDWCA("/dwca-lux-associated-media.zip");
+		given(dwcaRepository.getCoreRecords(anyList(), anyString())).willReturn(givenSpecimenMapWithMedia(1));
+		given(digitalSpecimenDirector.assembleDigitalSpecimenTerm(any(JsonNode.class), anyBoolean()))
+			.willReturn(givenDigitalSpecimen());
+		given(digitalSpecimenDirector.assembleDigitalMedia(anyBoolean(), any(JsonNode.class), anyString()))
+			.willReturn(new DigitalMedia(), givenDigitalMedia());
+		given(fdoProperties.getDigitalMediaType()).willReturn("Doi of the digital media object");
+		given(fdoProperties.getDigitalSpecimenType()).willReturn("Doi of the digital specimen");
+
+		// When
+		var result = service.retrieveData();
+
+		// Then
+		assertThat(result).isEqualTo(expected);
+		var captor = ArgumentCaptor.forClass(DigitalSpecimenEvent.class);
+		then(rabbitMqService).should(times(1)).sendMessage(captor.capture());
+		assertThat(captor.getValue().digitalMediaEvents()).hasSize(1);
+		cleanup("src/test/resources/dwca/test/dwca-lux-associated-media.zip");
 	}
 
 	@Test

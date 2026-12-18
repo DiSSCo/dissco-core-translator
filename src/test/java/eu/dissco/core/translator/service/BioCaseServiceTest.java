@@ -181,6 +181,31 @@ class BioCaseServiceTest {
         .isEqualTo(bySaMedia);
   }
 
+  @Test
+  void testRetrieveDataMediaWithoutAccessUri() throws Exception {
+    // Given
+    var expectedResult = new TranslatorJobResult(JobState.COMPLETED,
+        new TranslatorJobReport(emptyMap(), Map.of("Missing Access URI", 2), 1, 0, 0, 2));
+    given(sourceSystemComponent.getSourceSystemEndpoint()).willReturn("https://endpoint.com");
+    given(responseSpec.bodyToMono(any(Class.class))).willReturn(
+        Mono.just(loadResourceFile("biocase/biocase-206-with-empty-access-uri.xml")));
+    properties.setItemsPerRequest(101);
+    given(digitalSpecimenDirector.assembleDigitalSpecimenTerm(any(JsonNode.class), anyBoolean()))
+        .willReturn(givenDigitalSpecimen());
+    given(fdoProperties.getDigitalSpecimenType()).willReturn("Doi of the digital specimen");
+    given(digitalSpecimenDirector.assembleDigitalMedia(anyBoolean(), any(JsonNode.class),
+        anyString())).willReturn(new DigitalMedia());
+
+    // When
+    var result = service.retrieveData();
+
+    // Then
+    assertThat(result).isEqualTo(expectedResult);
+    var captor = ArgumentCaptor.forClass(DigitalSpecimenEvent.class);
+    then(rabbitMqService).should(times(1)).sendMessage(captor.capture());
+    assertThat(captor.getValue().digitalMediaEvents()).isEmpty();
+  }
+
   @ParameterizedTest
   @MethodSource("provideInvalidDigitalSpecimen")
   void testRetrieveDataInvalidSpecimen(DigitalSpecimen digitalSpecimen, TranslatorJobReport report) throws Exception {

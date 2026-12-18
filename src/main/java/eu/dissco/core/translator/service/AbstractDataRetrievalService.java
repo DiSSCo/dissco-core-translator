@@ -28,8 +28,7 @@ public abstract class AbstractDataRetrievalService {
 			this::isNormalisedPhysicalSpecimenIDPresent, this::isOrganisationIDPresent, this::basisOfRecordComplies,
 			this::digitalSpecimenLicenseComplies);
 
-	private final List<Predicate<DigitalMedia>> mediaComplianceChecks = List.of(this::digitalMediaLicenseComplies,
-			this::isAccessURIPresent);
+	private final List<Predicate<DigitalMedia>> mediaComplianceChecks = List.of(this::isAccessURIPresent);
 
 	public abstract TranslatorJobResult retrieveData();
 
@@ -64,7 +63,6 @@ public abstract class AbstractDataRetrievalService {
 		}
 		report.addRejectedSpecimen("Missing Organisation ID");
 		return false;
-
 	}
 
 	private boolean isNormalisedPhysicalSpecimenIDPresent(DigitalSpecimen ds) {
@@ -73,7 +71,6 @@ public abstract class AbstractDataRetrievalService {
 		}
 		report.addRejectedSpecimen("Missing Normalised Physical Specimen Identifier");
 		return false;
-
 	}
 
 	private boolean basisOfRecordComplies(DigitalSpecimen ds) {
@@ -87,7 +84,6 @@ public abstract class AbstractDataRetrievalService {
 		}
 		report.addRejectedSpecimen("BasisOfRecord '" + basisOfRecord + NOT_ACCEPTED);
 		return false;
-
 	}
 
 	protected void checkIfMediaComplies(DigitalMedia dm) throws DiSSCoDataException {
@@ -105,17 +101,6 @@ public abstract class AbstractDataRetrievalService {
 		}
 		report.addRejectedMedia("Missing Access URI");
 		return false;
-
-	}
-
-	private boolean digitalMediaLicenseComplies(DigitalMedia dm) {
-		var license = dm.getDctermsRights();
-		if (!licenseComplies(license)) {
-			report.addRejectedMedia("License '" + license + NOT_ACCEPTED);
-			return false;
-		}
-		return true;
-
 	}
 
 }
